@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  rdio-scanner:
+    image: chuot/rdio-scanner:latest
+    container_name: rdio-scanner
+    ports:
+      - "8080:3000"
+    volumes:
+      - ./rdio-scanner/audio:/app/audio_files
+      - ./rdio-scanner/db:/app/data
+    environment:
+      - TZ=America/New_York
+      - RDIO_SCANNER_DIRWATCH=true
+      - RDIO_SCANNER_DIRWATCH_PATH=/app/audio_files
+      - RDIO_SCANNER_DELETE_AFTER_IMPORT=true
+    restart: unless-stopped
+
+  scanner-map:
+    build:
+      context: ./Scanner-map
+    container_name: scanner-map
+    ports:
+      - "80:80"
+      - "3306:3306"
+    volumes:
+      - ./scanner-map/config:/app/config
+      - ./scanner-map/db:/app/
+      - ./scanner-map/audio:/app/audio
+    env_file:
+      - ./scanner-map/config/.env
+    restart: unless-stopped
+    depends_on:
+      - rdio-scanner
